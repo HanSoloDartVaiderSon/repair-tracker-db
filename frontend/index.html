@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Учёт заявок на ремонт бытовой техники</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0; background: #f2f6f8; color: #1f2937;
+    }
+    header {
+      background: #2563eb; color: #fff; padding: 18px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    header .api-status { font-size: 13px; opacity: .9; }
+
+    main { max-width: 1100px; margin: 24px auto; padding: 0 20px; display: grid; gap: 24px; }
+    section { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 1px 5px rgba(0,0,0,.08); }
+    h2 { margin-top: 0; font-size: 18px; color: #1e40af; }
+
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    label { display: flex; flex-direction: column; font-size: 13px; gap: 5px; flex: 1; min-width: 170px; }
+    input, select, textarea, button {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+      font-size: 14px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    button.ghost { background: #e5e7eb; color: #1f2937; }
+    button.danger { background: #dc2626; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef2f7; }
+    th { color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+    .badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .badge.NEW { background: #dbeafe; color: #1d4ed8; }
+    .badge.WORK { background: #fef3c7; color: #b45309; }
+    .badge.DONE { background: #dcfce7; color: #15803d; }
+    .badge.CANCELLED { background: #fee2e2; color: #b91c1c; }
+    .error { color: #dc2626; font-size: 13px; margin-top: 8px; }
+    .ok { color: #16a34a; font-size: 13px; margin-top: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 16px; }
+    .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
+    .stat .num { font-size: 28px; font-weight: 700; color: #2563eb; }
+    .stat .lbl { font-size: 13px; color: #64748b; margin-top: 4px; }
+    .unassigned { color: #94a3b8; font-style: italic; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Учёт заявок на ремонт бытовой техники</h1>
+    <span class="api-status" id="apiStatus">Проверка соединения…</span>
+  </header>
+
+  <main>
+    <!-- Панель статистики -->
+    <section>
+      <h2>Сводка</h2>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <!-- Новая заявка -->
+    <section>
+      <h2>Новая заявка</h2>
+      <div class="row">
+        <label>Клиент
+          <select id="client_id"></select>
+        </label>
+        <label>Техника
+          <select id="appliance_id"></select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Описание неисправности (до 500 симв.)
+          <textarea id="description" rows="3" placeholder="Например: холодильник не морозит" maxlength="500"></textarea>
+        </label>
+      </div>
+      <div class="row">
+        <label>Планируемая дата (YYYY-MM-DD)
+          <input id="planned_start" placeholder="2026-12-10" />
+        </label>
+      </div>
+      <button onclick="createRequest()">Создать заявку</button>
+      <div id="request_msg"></div>
+    </section>
+
+    <!-- Список заявок -->
+    <section>
+      <h2>Заявки</h2>
+      <div class="row">
+        <label>Фильтр по статусу
+          <select id="status_filter" onchange="loadRequests()">
+            <option value="">Все</option>
+            <option value="Новая">Новая</option>
+            <option value="В работе">В работе</option>
+            <option value="Выполнена">Выполнена</option>
+            <option value="Отменена">Отменена</option>
+          </select>
+        </label>
+      </div>
+      <table>
+        <thead>
+          <tr><th>№</th><th>Клиент</th><th>Техника</th><th>Описание</th>
+              <th>Статус</th><th>Мастер</th><th>Дата создана</th><th></th></tr>
+        </thead>
+        <tbody id="requests_body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    // Базовая URL бекенда (FastAPI)
+    const API = 'http://localhost:8000';
+
+    const statusLabel = { NEW: 'Новая', WORK: 'В работе', DONE: 'Выполнена', CANCELLED: 'Отменена' };
+
+    async function api(path, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(API + path, opts);
+      if (res.status === 204) return null;
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data && data.detail) || 'Ошибка сервера');
+      return data;
+    }
+
+    function show(el, text, cls) {
+      const node = document.getElementById(el);
+      if (!node) return;
+      node.textContent = text;
+      node.className = cls;
+    }
+
+    async function init() {
+      try {
+        const health = await api('/api/health');
+        document.getElementById('apiStatus').textContent = 'Бекенд подключён ✓';
+        document.getElementById('apiStatus').style.color = '#bbf7d0';
+      } catch (e) {
+        document.getElementById('apiStatus').textContent =
+          `Нет соединения с ${API} — запустите uvicorn`;
+        document.getElementById('apiStatus').style.color = '#fecaca';
+      }
+      await loadClients();
+      await loadRequests();
+      await loadSummary();
+    }
+
+    async function loadClients() {
+      const clients = await api('/api/clients');
+      const sel = document.getElementById('client_id');
+      sel.innerHTML = clients
+        .map(c => `<option value="${c.id}">${c.last_name} ${c.first_name}</option>`)
+        .join('');
+      sel.onchange = loadAppliances;
+      await loadAppliances();
+    }
+
+    async function loadAppliances() {
+      const cid = document.getElementById('client_id').value;
+      const apps = await api('/api/appliances?client_id=' + cid);
+      const sel = document.getElementById('appliance_id');
+      if (!apps || apps.length === 0) {
+        sel.innerHTML = '<option value="">— у клиента пока нет техники —</option>';
+        return;
+      }
+      sel.innerHTML = apps
+        .map(a => `<option value="${a.id}">${a.type_name} ${a.brand} ${a.model||''} (${a.serial_number})</option>`)
+        .join('');
+    }
+
+    async function createRequest() {
+      const cid = document.getElementById('client_id').value;
+      const appId = document.getElementById('appliance_id').value;
+      const desc = document.getElementById('description').value.trim();
+      const planned = document.getElementById('planned_start').value.trim();
+      try {
+        if (!cid || !appId) throw new Error('Клиент или техника не выбраны.');
+        await api('/api/requests', 'POST', {
+          client_id: Number(cid),
+          appliance_id: Number(appId),
+          description: desc,
+          planned_start: planned || null,
+        });
+        show('request_msg', 'Заявка создана!', 'ok');
+        await loadRequests();
+        await loadSummary();
+      } catch (e) {
+        show('request_msg', e.message, 'error');
+      }
+    }
+
+    async function loadRequests() {
+      const filter = document.getElementById('status_filter').value;
+      const q = filter ? '?status=' + encodeURIComponent(filter) : '';
+      const rows = await api('/api/requests' + q);
+      const body = document.getElementById('requests_body');
+      body.innerHTML = rows.map(r => {
+        const client = `${r.client.last_name} ${r.client.first_name}`;
+        const appliance = `${r.appliance.type} ${r.appliance.brand} ${r.appliance.model||''}`;
+        return `<tr>
+          <td>${r.id}</td>
+          <td>${client}</td>
+          <td>${appliance}<br><small>${r.appliance.serial_number}</small></td>
+          <td>${r.description || '—'}</td>
+          <td><span class="badge ${r.status_code}">${statusLabel[r.status_code]||r.status}</span></td>
+          <td>${r.master ? r.master : '<span class="unassigned">не назначен</span>'}</td>
+          <td>${(r.created_at||'').slice(0,10)}</td>
+          <td>
+            ${r.status_code === 'NEW' ? `<button class="ghost" onclick="changeStatus(${r.id},'WORK')">В работу</button>` : ''}
+            ${r.status_code === 'WORK' ? `<button class="ghost" onclick="changeStatus(${r.id},'DONE')">Готово</button>` : ''}
+            ${r.status_code !== 'CANCELLED' && r.status_code !== 'DONE' ? `<button class="danger" onclick="cancelRequest(${r.id})">Отмена</button>` : ''}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function changeStatus(id, code) {
+      try {
+        await api(`/api/requests/${id}/status`, 'PATCH', { status: code });
+        await loadRequests();
+        await loadSummary();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function cancelRequest(id) {
+      if (!confirm('Отменить заявку №' + id + '?')) return;
+      try {
+        await api(`/api/requests/${id}`, 'DELETE');
+        await loadRequests();
+        await loadSummary();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function loadSummary() {
+      const s = await api('/api/reports/summary');
+      const statusMap = {};
+      for (const st of s.by_status) statusMap[st.name] = st.n;
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><div class="num">${s.total}</div><div class="lbl">Всего заявок</div></div>
+        <div class="stat"><div class="num">${statusMap['Выполнена']||0}</div><div class="lbl">Выполнено</div></div>
+        <div class="stat"><div class="num">${statusMap['В работе']||0}</div><div class="lbl">В работе</div></div>
+        <div class="stat"><div class="num">${s.avg_repair_hours != null ? s.avg_repair_hours+' ч' : '—'}</div><div class="lbl">Среднее время ремонта</div></div>`;
+    }
+
+    init();
+  </script>
+</body>
+</html>

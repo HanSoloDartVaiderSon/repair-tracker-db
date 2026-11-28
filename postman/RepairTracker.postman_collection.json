@@ -1,0 +1,167 @@
+{
+  "info": {
+    "_postman_id": "repair-tracker-api",
+    "name": "Учёт заявок на ремонт бытовой техники — API",
+    "description": "Коллекция запросов для API (FastAPI + MySQL). Порядок: Health → справочники → клиенты/техника → заявки (жизненный цикл) → валидация ошибок → пользователи. Запустите бекенд: uvicorn main:app --port 8000. Переменная baseUrl = http://localhost:8000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health check",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Сервер отвечает 200', function(){", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json().status).to.eql('ok');", "});"] } }
+      ]
+    },
+    {
+      "name": "1. Справочник статусов",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/statuses", "host": ["{{baseUrl}}"], "path": ["api", "statuses"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Статусы получены', function(){", "  pm.response.to.have.status(200);", "  pm.globals.set('status_new', pm.response.json().find(s=>s.code==='NEW').id);", "});"] } }
+      ]
+    },
+    {
+      "name": "2. Справочник ролей",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/roles", "host": ["{{baseUrl}}"], "path": ["api", "roles"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Роли получены', function(){ pm.response.to.have.status(200); });"] } }
+      ]
+    },
+    {
+      "name": "3. Справочник типов техники",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/appliance-types", "host": ["{{baseUrl}}"], "path": ["api", "appliance-types"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Типы техники получены', function(){ pm.response.to.have.status(200); });"] } }
+      ]
+    },
+    {
+      "name": "4. Список клиентов",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/clients", "host": ["{{baseUrl}}"], "path": ["api", "clients"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Клиенты получены', function(){", "  pm.response.to.have.status(200);", "  pm.globals.set('client_id', pm.response.json()[0].id);", "});"] } }
+      ]
+    },
+    {
+      "name": "5. Техника клиента",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/appliances?client_id={{client_id}}", "host": ["{{baseUrl}}"], "path": ["api", "appliances"], "query": [{ "key": "client_id", "value": "{{client_id}}" }] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Техника получена', function(){", "  pm.response.to.have.status(200);", "  pm.globals.set('appliance_id', pm.response.json()[0].id);", "});"] } }
+      ]
+    },
+    {
+      "name": "6. Создать заявку (201)",
+      "request": {
+        "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"client_id\": {{client_id}},\n  \"appliance_id\": {{appliance_id}},\n  \"description\": \"Тестовая заявка из Postman\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/requests", "host": ["{{baseUrl}}"], "path": ["api", "requests"] }
+      },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Заявка создана 201', function(){", "  pm.response.to.have.status(201);", "  pm.expect(pm.response.json().status_code).to.eql('NEW');", "  pm.globals.set('request_id', pm.response.json().id);", "});"] } }
+      ]
+    },
+    {
+      "name": "7. Список заявок",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/requests", "host": ["{{baseUrl}}"], "path": ["api", "requests"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Заявки получены', function(){", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json().length).to.be.greaterThan(0);", "});"] } }
+      ]
+    },
+    {
+      "name": "8. Детали заявки",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/requests/{{request_id}}", "host": ["{{baseUrl}}"], "path": ["api", "requests", "{{request_id}}"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Детали заявки 200', function(){", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json().id).to.eql(Number(pm.globals.get('request_id')));", "});"] } }
+      ]
+    },
+    {
+      "name": "9. Статус заявки → WORK",
+      "request": {
+        "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"WORK\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/requests/{{request_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "requests", "{{request_id}}", "status"] }
+      },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Статус стал WORK', function(){", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json().status_code).to.eql('WORK');", "});"] } }
+      ]
+    },
+    {
+      "name": "10. Статус заявки → DONE (фиксирует finish)",
+      "request": {
+        "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"DONE\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/requests/{{request_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "requests", "{{request_id}}", "status"] }
+      },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Статус стал DONE', function(){", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json().status_code).to.eql('DONE');", "  pm.expect(pm.response.json().finish_repair).to.not.be.null;", "});"] } }
+      ]
+    },
+    {
+      "name": "11. Недопустимый статус (400)",
+      "request": {
+        "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"LOST\"\n}" },
+        "url": { "raw": "{{baseUrl}}/api/requests/{{request_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "requests", "{{request_id}}", "status"] }
+      },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Недопустимый статус → 400', function(){ pm.response.to.have.status(400); });"] } }
+      ]
+    },
+    {
+      "name": "12. Заявка не найдена (404)",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/requests/99999", "host": ["{{baseUrl}}"], "path": ["api", "requests", "99999"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Нет такой заявки → 404', function(){ pm.response.to.have.status(404); });"] } }
+      ]
+    },
+    {
+      "name": "13. Отменить заявку (DELETE → CANCELLED)",
+      "request": { "method": "DELETE", "header": [], "url": { "raw": "{{baseUrl}}/api/requests/{{request_id}}", "host": ["{{baseUrl}}"], "path": ["api", "requests", "{{request_id}}"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Заявка отменена 200', function(){", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json().status).to.eql('CANCELLED');", "});"] } }
+      ]
+    },
+    {
+      "name": "14. Отчёт /api/reports/summary",
+      "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/reports/summary", "host": ["{{baseUrl}}"], "path": ["api", "reports", "summary"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Сводка получена', function(){", "  pm.response.to.have.status(200);", "  pm.expect(pm.response.json()).to.have.property('total');", "});"] } }
+      ]
+    },
+    {
+      "name": "15. Создать пользователя (201)",
+      "request": {
+        "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"postman_user\",\n  \"password\": \"secret\",\n  \"full_name\": \"Тестов Тест\",\n  \"role_id\": 4\n}" },
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+      },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Пользователь создан 201', function(){", "  pm.response.to.have.status(201);", "  pm.globals.set('user_id', pm.response.json().id);", "});"] } }
+      ]
+    },
+    {
+      "name": "16. Дубликат логина (409)",
+      "request": {
+        "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"postman_user\",\n  \"password\": \"secret\",\n  \"full_name\": \"Тестов Тест\",\n  \"role_id\": 4\n}" },
+        "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+      },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Дубликат логина → 409', function(){ pm.response.to.have.status(409); });"] } }
+      ]
+    },
+    {
+      "name": "17. Удалить пользователя (204)",
+      "request": { "method": "DELETE", "header": [], "url": { "raw": "{{baseUrl}}/api/users/{{user_id}}", "host": ["{{baseUrl}}"], "path": ["api", "users", "{{user_id}}"] } },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Пользователь удалён 204', function(){ pm.response.to.have.status(204); });"] } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+digraph ER {
+    rankdir=LR;
+    splines=ortho;
+    nodesep=0.5;
+    ranksep=0.9;
+    fontname="Helvetica";
+
+    node [shape=plaintext, fontname="Helvetica", fontsize=10];
+
+    /* ----- Справочники ----- */
+    role [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="black">
+            <TR><TD BGCOLOR="#2563eb" COLSPAN="2"><FONT COLOR="white"><B>role</B></FONT></TD></TR>
+            <TR><TD>PK</TD><TD><B>id</B></TD></TR>
+            <TR><TD>U</TD><TD>name</TD></TR>
+        </TABLE>>];
+
+    request_status [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="black">
+            <TR><TD BGCOLOR="#2563eb" COLSPAN="2"><FONT COLOR="white"><B>request_status</B></FONT></TD></TR>
+            <TR><TD>PK</TD><TD><B>id</B></TD></TR>
+            <TR><TD>U</TD><TD>cache_code</TD></TR>
+            <TR><TD>U</TD><TD>name</TD></TR>
+        </TABLE>>];
+
+    appliance_type [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="black">
+            <TR><TD BGCOLOR="#2563eb" COLSPAN="2"><FONT COLOR="white"><B>appliance_type</B></FONT></TD></TR>
+            <TR><TD>PK</TD><TD><B>id</B></TD></TR>
+            <TR><TD>U</TD><TD>name</TD></TR>
+        </TABLE>>];
+
+    service [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="black">
+            <TR><TD BGCOLOR="#2563eb" COLSPAN="2"><FONT COLOR="white"><B>service</B></FONT></TD></TR>
+            <TR><TD>PK</TD><TD><B>id</B></TD></TR>
+            <TR><TD>U</TD><TD>name</TD></TR>
+            <TR><TD>CHK</TD><TD>price &gt;= 0</TD></TR>
+        </TABLE>>];
+
+    /* ----- Основные сущности ----- */
+    user [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="black">
+            <TR><TD BGCOLOR="#0e7c66" COLSPAN="2"><FONT COLOR="white"><B>user</B></FONT></TD></TR>
+            <TR><TD>PK</TD><TD><B>id</B></TD></TR>
+            <TR><TD>U</TD><TD>login</TD></TR>
+            <TR><TD></TD><TD>password_hash</TD></TR>
+            <TR><TD></TD><TD>full_name</TD></TR>
+            <TR><TD>FK</TD><TD>role_id</TD></TR>
+        </TABLE>>];
+
+    client [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="black">
+            <TR><TD BGCOLOR="#0e7c66" COLSPAN="2"><FONT COLOR="white"><B>client</B></FONT></TD></TR>
+            <TR><TD>PK</TD><TD><B>id</B></TD></TR>
+            <TR><TD></TD><TD>last_name</TD></TR>
+            <TR><TD></TD><TD>first_name</TD></TR>
+            <TR><TD></TD><TD>middle_name</TD></TR>
+            <TR><TD></TD><TD>phone</TD></TR>
+            <TR><TD></TD><TD>email</TD></TR>
+            <TR><TD></TD><TD>address</TD></TR>
+        </TABLE>>];
+
+    appliance [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="black">
+            <TR><TD BGCOLOR="#0e7c66" COLSPAN="2"><FONT COLOR="white"><B>appliance</B></FONT></TD></TR>
+            <TR><TD>PK</TD><TD><B>id</B></TD></TR>
+            <TR><TD>FK</TD><TD>client_id</TD></TR>
+            <TR><TD>FK</TD><TD>appliance_type_id</TD></TR>
+            <TR><TD></TD><TD>brand</TD></TR>
+            <TR><TD></TD><TD>model</TD></TR>
+            <TR><TD>U</TD><TD>serial_number</TD></TR>
+            <TR><TD></TD><TD>warranty_end</TD></TR>
+        </TABLE>>];
+
+    master [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="black">
+            <TR><TD BGCOLOR="#0e7c66" COLSPAN="2"><FONT COLOR="white"><B>master</B></FONT></TD></TR>
+            <TR><TD>PK</TD><TD><B>id</B></TD></TR>
+            <TR><TD>FK,U</TD><TD>user_id</TD></TR>
+            <TR><TD></TD><TD>specialization</TD></TR>
+        </TABLE>>];
+
+    request [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="black">
+            <TR><TD BGCOLOR="#c02626" COLSPAN="2"><FONT COLOR="white"><B>request</B></FONT></TD></TR>
+            <TR><TD>PK</TD><TD><B>id</B></TD></TR>
+            <TR><TD>FK</TD><TD>client_id</TD></TR>
+            <TR><TD>FK</TD><TD>appliance_id</TD></TR>
+            <TR><TD>FK</TD><TD>status_id</TD></TR>
+            <TR><TD>FK</TD><TD>master_id (NULL)</TD></TR>
+            <TR><TD></TD><TD>created_at</TD></TR>
+            <TR><TD></TD><TD>planned_start</TD></TR>
+            <TR><TD></TD><TD>start_repair</TD></TR>
+            <TR><TD></TD><TD>finish_repair</TD></TR>
+            <TR><TD></TD><TD>description</TD></TR>
+        </TABLE>>];
+
+    request_service [label=<
+        <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" COLOR="black">
+            <TR><TD BGCOLOR="#c02626" COLSPAN="2"><FONT COLOR="white"><B>request_service</B></FONT></TD></TR>
+            <TR><TD>PK</TD><TD><B>id</B></TD></TR>
+            <TR><TD>FK</TD><TD>request_id</TD></TR>
+            <TR><TD>FK</TD><TD>service_id</TD></TR>
+            <TR><TD>CHK</TD><TD>quantity &gt; 0</TD></TR>
+            <TR><TD></TD><TD>unit_price</TD></TR>
+        </TABLE>>];
+
+    /* ----- Связи ----- */
+    role -> user [label=" 1:N", fontsize=9];
+    user -> master [label=" 1:1", fontsize=9];
+    master -> request [label=" 1:N", fontsize=9];
+    request_status -> request [label=" 1:N", fontsize=9];
+    client -> appliance [label=" 1:N", fontsize=9];
+    appliance_type -> appliance [label=" 1:N", fontsize=9];
+    appliance -> request [label=" 1:N", fontsize=9];
+    client -> request [label=" 1:N", fontsize=9, constraint=false];
+    request -> request_service [label=" 1:N", fontsize=9];
+    service -> request_service [label=" 1:N", fontsize=9];
+}

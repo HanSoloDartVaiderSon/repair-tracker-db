@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Окружение
+.env
+
+# SQLite (не используется, на всякий случай)
+*.db
+*.db-journal
+
+# Системные
+.DS_Store
+Thumbs.db
+
+# Служебное (внутреннее хранилище чата)
+.pi-workflow/
+
+# Логи запущенного сервера
+*.log
