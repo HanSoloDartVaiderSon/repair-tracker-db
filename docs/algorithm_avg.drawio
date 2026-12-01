@@ -1,0 +1,30 @@
+<mxfile host="app.diagrams.net" modified="2026-12-01T10:00:00.000Z" agent="MultiTool" version="24.0.0">
+  <diagram id="algorithm_avg" name="Среднее время выполнения заявки">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+<mxCell id="a0" value="Начало" style="rounded=1;whiteSpace=wrap;html=0;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="40" width="260" height="60" as="geometry"/></mxCell>
+<mxCell id="a1" value="Получить завершённые заявки (completed_at не пуст)" style="whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="130" width="300" height="60" as="geometry"/></mxCell>
+<mxCell id="a2" value="N = количество заявок" style="whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="220" width="260" height="60" as="geometry"/></mxCell>
+<mxCell id="a3" value="N = 0?" style="rhombus;whiteSpace=wrap;html=0;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1"><mxGeometry x="325" y="310" width="190" height="90" as="geometry"/></mxCell>
+<mxCell id="a4" value="Вывести «Нет завершённых заявок»" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="-20" y="320" width="260" height="60" as="geometry"/></mxCell>
+<mxCell id="a5" value="S = сумма длительностей (регистрация → готовность), минуты" style="whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="440" width="300" height="60" as="geometry"/></mxCell>
+<mxCell id="a6" value="avg = (S / N) / 60" style="whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="530" width="260" height="60" as="geometry"/></mxCell>
+<mxCell id="a7" value="Округлить avg до 2 знаков" style="whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="620" width="260" height="60" as="geometry"/></mxCell>
+<mxCell id="a8" value="Вывести среднее время в часах" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="300" y="710" width="260" height="60" as="geometry"/></mxCell>
+<mxCell id="a9" value="Конец" style="rounded=1;whiteSpace=wrap;html=0;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="800" width="260" height="60" as="geometry"/></mxCell>
+<mxCell id="ae01" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;fontStyle=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="a0" target="a1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ae12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;fontStyle=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="a1" target="a2"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ae23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;fontStyle=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="a2" target="a3"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ae3yes" value="Да" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;fontStyle=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="a3" target="a4"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ae4done" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;fontStyle=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="a4" target="a9"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ae3no" value="Нет" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;fontStyle=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="a3" target="a5"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ae56" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;fontStyle=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="a5" target="a6"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ae67" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;fontStyle=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="a6" target="a7"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ae78" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;fontStyle=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="a7" target="a8"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="ae89" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;fontStyle=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="a8" target="a9"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

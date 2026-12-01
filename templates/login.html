@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Вход — БытСервис{% endblock %}
+{% block content %}
+<div class="card login-card">
+    <h1>Вход в систему</h1>
+    <form method="post" class="form">
+        <label>Логин
+            <input name="login" placeholder="Логин" required autofocus>
+        </label>
+        <label>Пароль
+            <input name="password" type="password" placeholder="Пароль" required>
+        </label>
+        <button type="submit" class="btn primary">Войти</button>
+    </form>
+    <p class="hint">Роли: client (Заказчик), operator (Оператор), master (Мастер), manager (Менеджер).</p>
+</div>
+{% endblock %}

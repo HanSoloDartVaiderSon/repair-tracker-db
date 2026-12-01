@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Редактирование заявки {{ req.request_number }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Заявка {{ req.request_number }}</h1>
+    <a class="btn ghost" href="{{ url_for('request_view', request_id=req.id) }}">← Назад</a>
+</div>
+
+<div class="card">
+<form method="post" class="form">
+    <label>Описание проблемы
+        <textarea name="description" rows="4">{{ req.description }}</textarea>
+    </label>
+
+    {% if session.get('role') == 'operator' %}
+    <label>Мастер (ответственный)
+        <select name="master_id">
+            <option value="">— не назначен —</option>
+            {% for m in masters %}
+            <option value="{{ m.id }}" {% if req.master_id == m.id %}selected{% endif %}>{{ m.full_name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Тип неисправности
+        <select name="fault_type_id">
+            {% for f in faults %}
+            <option value="{{ f.id }}" {% if req.fault_type_id == f.id %}selected{% endif %}>{{ f.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Статус
+        <select name="status_id">
+            {% for s in statuses %}
+            <option value="{{ s.id }}" {% if req.status_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    {% endif %}
+
+    <div class="actions">
+        <button type="submit" class="btn primary">Сохранить</button>
+        <a class="btn ghost" href="{{ url_for('request_view', request_id=req.id) }}">Отмена</a>
+    </div>
+</form>
+</div>
+{% endblock %}

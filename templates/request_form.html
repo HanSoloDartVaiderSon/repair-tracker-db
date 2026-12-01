@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Новая заявка — БытСервис{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Создание заявки</h1>
+    <a class="btn ghost" href="{{ url_for('requests_list') }}">← Назад</a>
+</div>
+
+<div class="card">
+<form method="post" class="form">
+    <label>Номер заявки
+        <input name="request_number" required placeholder="Например, RQ-0008">
+    </label>
+    <label>Модель техники
+        <select name="model_id" required>
+            <option value="">— выберите —</option>
+            {% for m in models %}
+            <option value="{{ m.id }}">{{ m.type_name }} — {{ m.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    {% if session.get('role') == 'operator' %}
+    <label>Клиент
+        <select name="client_id" required>
+            {% for c in clients %}
+            <option value="{{ c.id }}">{{ c.full_name }} ({{ c.phone }})</option>
+            {% endfor %}
+        </select>
+    </label>
+    {% endif %}
+    <label>Тип неисправности
+        <select name="fault_type_id">
+            {% for f in faults %}
+            <option value="{{ f.id }}">{{ f.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Описание проблемы
+        <textarea name="description" rows="4" required></textarea>
+    </label>
+    <div class="actions">
+        <button type="submit" class="btn primary">Сохранить</button>
+        <a class="btn ghost" href="{{ url_for('requests_list') }}">Отмена</a>
+    </div>
+</form>
+</div>
+{% endblock %}

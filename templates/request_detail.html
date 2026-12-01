@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Заявка {{ req.request_number }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Заявка {{ req.request_number }}</h1>
+    <a class="btn ghost" href="{{ url_for('requests_list') }}">← К списку заявок</a>
+</div>
+
+<div class="grid">
+<div class="card">
+    <h2>Данные заявки</h2>
+    <dl class="kv">
+        <dt>Вид техники</dt><dd>{{ req.type_name }}</dd>
+        <dt>Модель</dt><dd>{{ req.model_name }}</dd>
+        <dt>Статус</dt><dd><span class="badge">{{ req.status_name }}</span></dd>
+        <dt>Клиент</dt><dd>{{ req.client_name }} · {{ req.client_phone }}</dd>
+        <dt>Мастер</dt><dd>{{ req.master_name or '— не назначен —' }}</dd>
+        <dt>Создана</dt><dd>{{ req.created_at.strftime('%d.%m.%Y %H:%M') if req.created_at else '' }}</dd>
+        {% if req.completed_at %}<dt>Завершена</dt><dd>{{ req.completed_at.strftime('%d.%m.%Y %H:%M') if req.completed_at else '' }}</dd>{% endif %}
+        {% if req.due_at %}<dt>Срок (due)</dt><dd>{{ req.due_at.strftime('%d.%m.%Y %H:%M') if req.due_at else '' }}</dd>{% endif %}
+        <dt>Описание</dt><dd>{{ req.description }}</dd>
+        {% if req.work_report %}<dt>Отчёт мастера</dt><dd>{{ req.work_report }}</dd>{% endif %}
+    </dl>
+
+    <div class="actions">
+        {% if session.get('role') in ('client','operator') %}
+            <a class="btn" href="{{ url_for('request_edit', request_id=req.id) }}">Редактировать</a>
+        {% endif %}
+        {% if session.get('role') == 'operator' and req.status_code == 'new' %}
+            {% if not req.master_id %}
+            <span class="hint">Назначьте мастера через «Редактировать».</span>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+{% if session.get('role') == 'master' %}
+<div class="card">
+    <h2>Действия мастера</h2>
+    <form method="post" action="{{ url_for('request_status', request_id=req.id) }}" class="form">
+        <label>Изменить статус
+            <select name="status_id">
+                {% for s in statuses %}
+                <option value="{{ s.id }}" {% if req.status_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <p class="hint">Переходы: Новый → В процессе → Ожидание запчастей → В процессе → Готова к выдаче.</p>
+        <label>Отчёт о работе
+            <textarea name="work_report" rows="3" placeholder="Выполненные работы..."></textarea>
+        </label>
+        <button type="submit" class="btn primary">Обновить статус</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Запчасти</h2>
+    {% for p in parts %}
+    <div class="row">{{ p.name }} — {{ p.quantity }} шт.</div>
+    {% else %}
+    <p class="hint">Запчасти не заказывались.</p>
+    {% endfor %}
+    <form method="post" action="{{ url_for('request_part', request_id=req.id) }}" class="form row-form">
+        <input name="name" placeholder="Название запчасти" required>
+        <input name="quantity" type="number" value="1" min="1" style="width:70px">
+        <button class="btn">Добавить</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Комментарии</h2>
+    {% for c in comments %}
+    <div class="comment"><strong>{{ c.full_name }}</strong> · {{ c.created_at.strftime('%d.%m.%Y %H:%M') if c.created_at else '' }}<br>{{ c.body }}</div>
+    {% else %}
+    <p class="hint">Комментариев нет.</p>
+    {% endfor %}
+    {% if session.get('role') == 'master' %}
+    <form method="post" action="{{ url_for('request_comment', request_id=req.id) }}" class="form row-form">
+        <input name="body" placeholder="Добавить комментарий (например, «Требуется помощь»)" required>
+        <button class="btn">Отправить</button>
+    </form>
+    {% endif %}
+</div>
+
+{% if req.status_code == 'ready' %}
+<div class="card qr-card">
+    <h2>Оцените качество ремонта</h2>
+    <img class="qr-img" src="{{ url_for('static', filename='feedback_qr.png') }}"
+         alt="Оценить качество ремонта">
+    <p class="hint">Отсканируйте QR-код телефоном, чтобы пройти опрос.</p>
+    <p><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdhZcExx6LSIXxk0ub55mSu-WIh23WYdGG9HY5EZhLDo7P8eA/viewform?usp=sf_link" target="_blank" rel="noopener">Перейти к опросу</a></p>
+</div>
+{% endif %}
+
+{% if session.get('role') == 'manager' %}
+<div class="card">
+    <h2>Менеджер по качеству</h2>
+    <form method="post" action="{{ url_for('request_assist', request_id=req.id) }}" class="form">
+        <label>Привлечь дополнительного мастера</label>
+        <select name="master_id">
+            <option value="">— выбрать —</option>
+            {% for m in masters_available %}
+            <option value="{{ m.id }}">{{ m.full_name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Привлечь мастера</button>
+    </form>
+    <form method="post" action="{{ url_for('request_extend', request_id=req.id) }}" class="form">
+        <label>Продлить срок (с согласованием клиента)</label>
+        <input type="datetime-local" name="new_due" required>
+        <input name="agreement" placeholder="Подтверждение согласования (текст)" required>
+        <button type="submit" class="btn">Продлить срок</button>
+    </form>
+</div>
+{% endif %}
+</div>
+{% endblock %}

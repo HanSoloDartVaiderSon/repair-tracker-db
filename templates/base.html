@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Учёт заявок — БытСервис{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">БытСервис · Учёт заявок на ремонт</div>
+    {% if session.get('user_id') %}
+    <nav class="mainnav">
+        <a href="{{ url_for('requests_list') }}">Заявки</a>
+        {% if session.get('role') in ('client','operator') %}
+        <a href="{{ url_for('request_new') }}">Создать заявку</a>
+        {% endif %}
+        <a href="{{ url_for('notifications_list') }}">Уведомления</a>
+        {% if session.get('role') in ('operator','manager') %}
+        <a href="{{ url_for('reports') }}">Отчёты</a>
+        {% endif %}
+        <form method="post" action="{{ url_for('logout') }}" class="inline">
+            <button type="submit" class="btn-link">Выйти ({{ session.get('role') }})</button>
+        </form>
+    </nav>
+    {% endif %}
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-area">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main class="content">
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

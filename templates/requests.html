@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Заявки — БытСервис{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Заявки на ремонт</h1>
+</div>
+
+<form method="get" class="searchbar">
+    <input name="q" value="{{ q }}" placeholder="Номер заявки">
+    <select name="status">
+        <option value="">Все статусы</option>
+        <option value="new" {% if status=='new' %}selected{% endif %}>Новая заявка</option>
+        <option value="in_progress" {% if status=='in_progress' %}selected{% endif %}>В процессе ремонта</option>
+        <option value="waiting_parts" {% if status=='waiting_parts' %}selected{% endif %}>Ожидание запчастей</option>
+        <option value="ready" {% if status=='ready' %}selected{% endif %}>Готова к выдаче</option>
+    </select>
+    <button type="submit" class="btn">Найти</button>
+    <a href="{{ url_for('requests_list') }}" class="btn ghost">Сброс</a>
+</form>
+
+{% if session.get('role') in ('client','operator') %}
+<p><a class="btn primary" href="{{ url_for('request_new') }}">+ Создать заявку</a></p>
+{% endif %}
+
+<div class="card table-card">
+<table>
+    <thead>
+        <tr><th>Номер</th><th>Модель</th><th>Тип</th><th>Статус</th><th>Дата</th></tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+        <tr>
+            <td><a href="{{ url_for('request_view', request_id=row.id) }}">{{ row.request_number }}</a></td>
+            <td>{{ row.model }}</td>
+            <td>{{ row.type_name }}</td>
+            <td><span class="badge">{{ row.status }}</span></td>
+            <td>{{ row.created_at.strftime('%d.%m.%Y %H:%M') if row.created_at else '' }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="empty">Ничего не найдено. Измените параметры поиска.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

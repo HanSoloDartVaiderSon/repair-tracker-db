@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Уведомления — БытСервис{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Уведомления</h1>
+    <a class="btn ghost" href="{{ url_for('requests_list') }}">← Назад</a>
+</div>
+
+<div class="card">
+    <ul class="notif-list">
+    {% for n in notifications %}
+        <li class="notif {% if n.is_read %}read{% else %}unread{% endif %}">
+            <div>
+                <strong>{{ n.message if n.message else 'Новое уведомление' }}</strong>
+                <span class="hint">заявка #{{ n.request_id }} · {{ n.created_at.strftime('%d.%m.%Y %H:%M') if n.created_at else '' }}</span>
+            </div>
+            {% if not n.is_read %}
+            <form method="post" action="{{ url_for('notification_read', notification_id=n.id) }}">
+                <button class="btn">Прочитано</button>
+            </form>
+            {% endif %}
+        </li>
+    {% else %}
+        <li class="empty">Уведомлений нет.</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endblock %}

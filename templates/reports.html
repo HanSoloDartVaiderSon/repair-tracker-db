@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Отчёты — БытСервис{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Отчётность</h1>
+    <a class="btn ghost" href="{{ url_for('requests_list') }}">← Назад</a>
+</div>
+
+<div class="cards-row">
+    <div class="stat">
+        <div class="stat-num">{{ completed }}</div>
+        <div class="stat-label">Выполненных заявок</div>
+    </div>
+    <div class="stat">
+        <div class="stat-num">{{ avg_hours if avg_hours is not none else '—' }}</div>
+        <div class="stat-label">Среднее время (часов)</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Статистика по типам неисправностей</h2>
+    <table>
+        <thead><tr><th>Тип неисправности</th><th>Количество заявок</th></tr></thead>
+        <tbody>
+        {% for row in by_fault %}
+            <tr><td>{{ row.fault_type }}</td><td>{{ row.request_count }}</td></tr>
+        {% else %}
+            <tr><td colspan="2" class="empty">Нет данных.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if session.get('role') == 'manager' %}
+<div class="card">
+    <h2>Просроченные заявки (для менеджера)</h2>
+    <table>
+        <thead><tr><th>Номер</th><th>Срок (due)</th></tr></thead>
+        <tbody>
+        {% for row in overdue %}
+            <tr>
+                <td><a href="{{ url_for('request_view', request_id=row.id) }}">{{ row.request_number }}</a></td>
+                <td>{{ row.due_at.strftime('%d.%m.%Y %H:%M') if row.due_at else '' }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="2" class="empty">Просроченных заявок нет.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<p class="hint">SQL-запросы отчётов см. в <code>sql/reports.sql</code>.</p>
+{% endblock %}

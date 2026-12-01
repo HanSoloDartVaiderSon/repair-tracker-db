@@ -1,131 +1,158 @@
-# Учёт заявок на ремонт бытовой техники (версия с подключением к БД)
+# Учёт заявок на ремонт бытовой техники
 
-Веб-приложение для цифровизации сервисного центра: приём, учёт и сопровождение
-заявок на ремонт бытовой техники. Решение демонстрационного экзамена
-**09.02.07 Информационные системы и программирование** (вариант В1_КОД
-09.02.07-2-2024-ПУ, модуль «ремонт бытовой техники»).
+Решение демонстрационного экзамена **09.02.07 Информационные системы и
+программирование**, вариант **В1_КОД 09.02.07-2-2024-ПУ** (профильный уровень,
+квалификация «Программист»).
 
-> **Важно.** Это вариант **с подключением к базе данных MySQL**. Бекенд после
-> настройки `backend/.env` (см. раздел «Как поднять проект») хранит все данные
-> в базе MySQL, созданной по `db/schema.sql` (3-я нормальная форма, ссылочная
-> целостность). Фронтенд и API полностью покрывают сценарии работы с заявками.
-> В репозитории сохранены DDL, посев данных, готовый дамп и ER-диаграмма БД (PDF).
+Заказчик: ООО «БытСервис». Исполнитель: Сервисный центр «IT-Com».
+
+## Архитектура
+
+```
+Браузер → Flask (Python, локально) → MySQL Connector/Python → MySQL 8.0 (Docker)
+                                  ↘ MySQL Workbench (та же база напрямую)
+```
+
+- **Docker** запускает **только MySQL** (см. `compose.yaml`) — без backend,
+  frontend, Redis и других сервисов.
+- **Flask-приложение** запускается локально в виртуальном окружении.
+- **MySQL Workbench** подключается к той же базе напрямую (`127.0.0.1:3307`).
 
 ## Стек
 
 | Слой | Технология |
 |---|---|
-| База данных | MySQL 8.4 (Workbench), 3-я нормальная форма, ссылочная целостность |
-| Бекенд API | Python + FastAPI + Uvicorn + PyMySQL |
-| Фронтенд | Чистый HTML + CSS + JavaScript (Fetch API) |
-| Тестирование | Postman — коллекция запросов с автопроверками |
-| Диаграммы | ER-диаграмма (Graphviz) в формате PDF |
+| База данных | MySQL 8.0 (Docker), 3-я нормальная форма, ссылочная целостность |
+| Бекенд | Python + Flask + MySQL Connector/Python |
+| Фронтенд | HTML (Jinja2) + CSS |
+| Администрирование БД | MySQL Workbench |
+| Тестирование | pytest |
+| Диаграммы | draw.io (.drawio + PNG) |
 
-## Возможности (фичи)
+## Состав репозитория
 
-- Учёт заявок: создание, детализация, фильтр по статусу и клиенту.
-- Жизненный цикл заявки: Новая → В работе → Выполнена, мягкая отмена.
-- Справочники: клиенты, техника, типы техники, услуги, роли, статусы.
-- Пользователи: CRUD, роли, уровни доступа, контроль удаления мастеров (409).
-- Отчёты: сводка (количество заявок, по статусам, среднее время ремонта).
-- Обработка ошибок REST: 200/201/204/400/404/405/409/422/500.
-- Все данные сохраняются в базе MySQL и восстанавливаются после перезапуска.
+- `sql/schema.sql` — DDL базы `repair_db` (3НФ, включая структуры Модуля 3).
+- `sql/module3.sql` — доработка схемы (роль «Менеджер», `request_assistants`,
+  `deadline_changes`).
+- `sql/reports.sql` — запросы отчётности.
+- `app.py` — Flask-приложение (маршруты, авторизация, роли, обработка ошибок).
+- `db.py` — подключение к MySQL.
+- `import/` — исходные файлы заказчика (CSV) и скрипт импорта.
+- `templates/`, `static/` — интерфейс.
+- `docs/` — спецификация, алгоритмы по ГОСТ 19.701, ER-диаграмма,
+  Руководство системного программиста.
+- `compose.yaml` — контейнер MySQL 8.0.
+- `.env.example` — шаблон конфигурации (публикуется).
 
-## Как поднять проект (с подключением к MySQL)
+## Как поднять проект
 
-Требования: Python 3.10+, установленный и запущенный MySQL 8.x.
+> Используйте файлы `.sql` через **MySQL Workbench** (или `cmd` с
+> `--default-character-set=utf8mb4`), чтобы кириллица не повредилась.
 
-### 1. Создайте базу данных MySQL
+### 1. Требования
 
-```bash
-mysql -u root --default-character-set=utf8mb4 < db/schema.sql
-mysql -u root --default-character-set=utf8mb4 < db/seed_data.sql
-```
+Python 3.11/3.12, Git, Docker Desktop, MySQL Workbench.
 
-Либо восстановите готовый дамп (включает ту же схему и данные):
-
-```bash
-mysql -u root --default-character-set=utf8mb4 < db/repair_tracker_dump.sql
-```
-
-> Применяйте `.sql`-файлы через cmd-перенаправление ввода (`--default-character-set=utf8mb4`),
-> чтобы кириллица не повредилась (в PowerShell перенаправление может сломать кодировку).
-
-### 2. Настройте подключение к базе
-
-Скопируйте `backend/.env.example` в `backend/.env` и укажите параметры MySQL:
-
-```
-DB_USE_MYSQL=1
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=            # ваш пароль
-DB_NAME=repair_tracker
-API_PORT=8000
-```
-
-### 3. Запустите бекенд (FastAPI)
+### 2. Настройка окружения
 
 ```bash
-cd backend
-pip install -r requirements.txt
-python -m uvicorn main:app --reload --port 8000
+git clone <URL-репозитория> repair-service
+cd repair-service
+python -m venv .venv
+# Windows:
+.\.venv\Scripts\activate
+python -m pip install -r requirements.txt
 ```
 
-Проверка подключения к БД и работы API:
-http://localhost:8000/api/health  →  `{"status": "ok"}`
-
-Swagger:  http://localhost:8000/docs
-
-### 4. Запустите фронтенд
-
-Откройте `frontend/index.html` любым способом (например, статическим сервером):
+Скопируйте `.env.example` в `.env` и укажите свои значения. Сгенерируйте
+`SECRET_KEY`:
 
 ```bash
-python -m http.server 8080 --directory frontend
-# затем откройте http://localhost:8080/index.html
+python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Фронтенд обращается к бекенду `http://localhost:8000` (CORS разрешён).
-
-### 5. Тестирование в Postman
-
-1. Импортируйте `postman/RepairTracker.postman_collection.json`.
-2. Убедитесь, что переменная `baseUrl` = `http://localhost:8000`.
-3. Сервер должен быть запущен. Выполняйте запросы по порядку.
-
-Резервная копия базы:
+### 3. Запуск MySQL в Docker
 
 ```bash
-mysqldump -u root --databases repair_tracker > db/repair_tracker_dump.sql
+docker compose config --quiet
+docker compose up -d
+docker compose ps
+docker compose logs --tail=50 mysql
 ```
+
+Дождитесь сообщения `ready for connections`. Порт `3307` снаружи пробрасывается
+на `3306` внутри контейнера. **Не выполняйте** `docker compose down -v` — он
+удалит том с данными.
+
+### 4. Создание схемы в Workbench
+
+1. В MySQL Workbench создайте подключение: `127.0.0.1:3307`, пользователь
+   `root`, пароль из `MYSQL_ROOT_PASSWORD`.
+2. Откройте `sql/schema.sql` и выполните (**на новой базе**).
+3. При необходимости выполните `sql/module3.sql` (Модуль 3) и
+   `sql/reports.sql`.
+
+### 5. Импорт данных заказчика
+
+```bash
+python import/import_data.py
+```
+
+Скрипт читает CSV из папки `import/`, приводит к схеме (роли, техника, модели,
+статусы) и хеширует пароли.
+
+### 6. Генерация QR-кода (Модуль 3)
+
+```bash
+python generate_qr.py
+```
+
+Создаётся `static/feedback_qr.png` — ссылка на Google Form об оценке качества.
+
+### 7. Запуск приложения
+
+```bash
+python -m flask --app app run --debug
+```
+
+Откройте http://127.0.0.1:5000/login.
+
+Учётные записи (пароли — из исходных данных заказчика, см. `import/Пользователи.csv`):
+
+| Логин | Роль |
+|---|---|
+| `kasoo` | Менеджер |
+| `murashov123` | Мастер |
+| `perinaAD` | Оператор |
+| `login2` | Заказчик |
+
+> В `import/Пользователи.csv` пароли зашифрованы при импорте через
+> `werkzeug.security.generate_password_hash`; в открытом виде не хранятся.
+
+### 8. Автотесты
+
+```bash
+python -m pytest -v
+```
+
+## Отчётность
+
+Запросы в `sql/reports.sql`: количество выполненных заявок, среднее время
+выполнения (часы), статистика по типам неисправностей, просроченные заявки
+(Менеджер).
+
+## Резервное копирование
+
+В Workbench: **Server → Data Export → repair_db → Dump Structure and Data** →
+`backups/repair_db.sql`. Дампы в Git не публикуются.
 
 ## Документация
 
-- `docs/ER_диаграмма.pdf` — ER-диаграмма БД в 3НФ (PDF).
-- `docs/API_документация.md` — описание методов, URL, параметров, ответов и кодов ошибок.
-- `docs/Презентация_решения.pptx` — презентация решения (как делали, стек, трудности, архитектура).
-- `docs/Протокол_тестирования.md` — протокол тестирования API.
-- `db/schema.sql`, `db/seed_data.sql`, `db/repair_tracker_dump.sql` — DDL, посев данных и дамп.
-
-## Структура
-
-```
-├── backend/                  # FastAPI-бекенд
-│   ├── main.py               # эндпоинты, обработка ошибок
-│   ├── db.py                 # доступ к MySQL (PyMySQL)
-│   ├── store.py              # fallback-хранилище (если БД отключена)
-│   └── requirements.txt
-├── db/
-│   ├── schema.sql            # DDL (3НФ)
-│   ├── seed_data.sql         # посев демо-данных
-│   └── repair_tracker_dump.sql  # дамп БД
-├── docs/                     # диаграммы, презентация, документация
-├── frontend/                 # HTML/CSS/JS интерфейс
-├── postman/                  # коллекция запросов Postman
-└── README.md
-```
+- `docs/specification.docx` — краткая спецификация.
+- `docs/algorithm_main.drawio/.png` — основной алгоритм (ГОСТ 19.701).
+- `docs/algorithm_avg.drawio/.png` — расчёт среднего времени (ГОСТ 19.701).
+- `docs/ER_диаграмма.drawio/.png` — ER-диаграмма БД (3НФ).
+- `docs/Руководство_системного_программиста.docx` — руководство (ЕСПД, ГОСТ 19.503).
 
 ## Лицензия
 
