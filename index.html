@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Проект: «Учёт заявок на ремонт бытовой техники» — официальная страница (09.02.07)</title>
+<style>
+  :root{--accent:#2563eb;--accent-d:#1d4ed8;--ink:#1f2937;--muted:#6b7280;--bg:#f2f6f8;--card:#fff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:24px 16px 60px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:28px;margin-bottom:6px}
+  .subtitle{color:var(--muted);font-size:16px;margin-bottom:20px}
+  .card{background:var(--card);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.07);padding:22px 26px;margin-bottom:18px}
+  h2{font-size:19px;color:var(--accent-d);margin-bottom:12px;border-bottom:3px solid var(--accent);padding-bottom:8px}
+  .big-btn{display:block;width:100%;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-d));border-radius:12px;padding:18px 20px;margin-bottom:12px;font-size:17px;font-weight:600;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+  .big-btn small{display:block;font-weight:400;font-size:13px;opacity:.92;margin-top:4px}
+  .btn{display:inline-block;text-decoration:none;color:var(--accent-d);border:2px solid var(--accent);border-radius:10px;padding:10px 16px;margin:4px 6px 4px 0;font-size:14px;font-weight:600;background:#fff}
+  .btn.dark{color:#fff;background:var(--accent-d);border-color:var(--accent-d)}
+  ul{margin:6px 0 10px 20px} li{margin-bottom:5px}
+  .code{background:#1e2b37;color:#aef;padding:12px 14px;border-radius:10px;font-family:Consolas,monospace;font-size:13px;overflow-x:auto;white-space:pre;margin:8px 0}
+  .tag{display:inline-block;background:#eaf1ff;color:var(--accent-d);border:1px solid #c3d6ff;padding:4px 12px;border-radius:20px;font-size:14px;margin:3px 4px 3px 0;font-weight:600}
+  .hint{background:#f0f6ff;border-left:5px solid var(--accent);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:14px}
+  .footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="badge" style="color:var(--accent-d);font-weight:700;margin-bottom:4px">Демонстрационный экзамен 09.02.07 · сервисный центр «БытСервис»</div>
+  <h1>🛠️ Учёт заявок на ремонт бытовой техники</h1>
+  <div class="subtitle">Решение демонстрационного экзамена 09.02.07 · Flask + MySQL (Docker) + Workbench · HanSoloDartVaiderSon · GitHub Pages</div>
+
+  <div class="card">
+    <h2>✅ Что это за страница</h2>
+    <p>Это официальная интернет-страница проекта, опубликованная на бесплатном хостинге <b>GitHub Pages</b>. Открывается с любого компьютера и телефона в любой сети — не нужен ни ПК, ни домашний Wi-Fi. На странице — ссылки на README, документацию, презентацию, коллекцию Postman и сам код проекта.</p>
+    <p><b>Стек:</b> Python + Flask · MySQL 8.0 (в Docker) · MySQL Workbench · HTML/CSS/JS (Jinja2) · pytest · Postman.</p>
+  </div>
+
+  <div class="card">
+    <h2>🚀 Что приложить к защите</h2>
+    <a class="big-btn" href="https://github.com/HanSoloDartVaiderSon/repair-tracker-db/blob/main/README.md">📄 README — описание и инструкция запуска<small>Как поднять проект: Docker (MySQL) + окружение Python + запуск Flask</small></a>
+    <a class="big-btn" href="https://github.com/HanSoloDartVaiderSon/repair-tracker-db/tree/main/docs">📚 Документация проекта<small>Руководство системного программиста, ER-диаграмма, алгоритмы по ГОСТ, презентация, спецификация</small></a>
+    <a class="big-btn" href="https://github.com/HanSoloDartVaiderSon/repair-tracker-db/tree/main/postman">🃏 Коллекция Postman<small>18 запросов: справочники, заявки, статусы, отчёты</small></a>
+    <a class="big-btn" href="https://github.com/HanSoloDartVaiderSon/repair-tracker-db">💻 Исходный код<small>Всё в ветке main: бэкенд, sql-скрипты, compose.yaml, .env</small></a>
+  </div>
+
+  <div class="card">
+    <h2>🧩 Возможности</h2>
+    <div>
+      <span class="tag">Приём и учёт заявок</span>
+      <span class="tag">Жизненный цикл статусов</span>
+      <span class="tag">Справочники</span>
+      <span class="tag">Отчёты и статистика</span>
+      <span class="tag">Уведомления</span>
+      <span class="tag">Роли: оператор/мастер/менеджер/заказчик</span>
+      <span class="tag">Импорт данных из CSV</span>
+      <span class="tag">QR-код обратной связи</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>▶ Как запустить</h2>
+    <div class="hint">Полная инструкция — в README. Коротко:</div>
+    <div class="code">docker compose up -d        # запуск MySQL в Docker
+python -m venv .venv        # окружение Python
+.venv\Scripts\activate
+pip install -r requirements.txt
+# (при необходимости) выполнить sql/schema.sql в Workbench
+python -m flask --app app run --debug
+# http://127.0.0.1:5000/login</div>
+  </div>
+
+  <div class="footer">Учёт заявок на ремонт бытовой техники · 09.02.07 · 2026</div>
+</div>
+</body>
+</html>
