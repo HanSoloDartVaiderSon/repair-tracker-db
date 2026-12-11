@@ -77,7 +77,7 @@ Python 3.11/3.12, Git, Docker Desktop, MySQL Workbench.
 ### 2. Настройка окружения
 
 ```bash
-git clone <URL-репозитория> repair-service
+git clone https://github.com/HanSoloDartVaiderSon/repair-tracker-db.git repair-service
 cd repair-service
 python -m venv .venv
 # Windows:
@@ -98,7 +98,9 @@ python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 Полученное значение вставьте в `.env` в переменную `SECRET_KEY`. Файл `.env`
-в Git не публикуется — реальные пароли остаются на вашей машине.
+в Git не публикуется — реальные пароли остаются на вашей машине. В репозиторий
+выложен только `.env.example` с настройками локального подключения
+(`DB_HOST=127.0.0.1`, `DB_PORT=3307`).
 
 ### 3. Запуск MySQL в Docker
 
