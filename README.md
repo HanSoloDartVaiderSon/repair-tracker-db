@@ -6,6 +6,14 @@
 
 Заказчик: ООО «БытСервис». Исполнитель: Сервисный центр «IT-Com».
 
+## 🚀 Живая демонстрация (GitHub Pages)
+
+Проект публикуется на бесплатном хостинге GitHub Pages — открывается из любого браузера без запуска сервера:
+
+- **Страница проекта (лендинг):** https://hansolodartvaiderson.github.io/repair-tracker-db/
+- **Документация (руководство, ER-диаграмма, алгоритмы, презентация):** https://github.com/HanSoloDartVaiderSon/repair-tracker-db/tree/main/docs
+- **Коллекция Postman:** https://github.com/HanSoloDartVaiderSon/repair-tracker-db/tree/main/postman
+
 ## Архитектура
 
 ```
