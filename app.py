@@ -106,6 +106,12 @@ def is_assistant(conn, cur, request_id, master_id):
 # Аутентификация
 # ----------------------------------------------------------------------
 
+@app.route('/')
+def index():
+    # При открытии сервера сразу показываем интерфейс (страница входа). Удобно для демонстрации.
+    return redirect(url_for('login'))
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
