@@ -14,6 +14,18 @@
 - **Документация (руководство, ER-диаграмма, алгоритмы, презентация):** https://github.com/HanSoloDartVaiderSon/repair-tracker-db/tree/main/docs
 - **Коллекция Postman:** https://github.com/HanSoloDartVaiderSon/repair-tracker-db/tree/main/postman
 
+## ☁️ Запустить сервер одним кликом (GitHub Codespaces)
+
+Живой сервер с базой данных можно запустить **прямо на GitHub, без установки программ на ПК**:
+
+1. Откройте репозиторий: https://github.com/HanSoloDartVaiderSon/repair-tracker-db
+2. Нажмите зелёную кнопку **`Code`** → вкладка **`Codespaces`** → **`Create codespace on main`**.
+3. GitHub создаст облачную среду, сам поднимет **MySQL 8.0 в Docker** и запустит Flask-приложение.
+4. Когда сервер запустится, откройте адрес — **Flask (интерфейс)** `https://<ваш-codespace>-5000.app.github.dev/` (порт `5000` → **Open in Browser**).
+5. Логины для входа — из раздела ниже (например `kasoo` / мастер — см. учётные записи).
+
+> Это облачный сервер GitHub — адрес открывается на любом устройстве, в любой сети. Конфиг лежит в `.devcontainer/` и запускается автоматически.
+
 ## Архитектура
 
 ```
