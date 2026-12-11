@@ -23,36 +23,73 @@
   <section id="list" class="view">
     <div class="page-head">
       <h1>Заявки на ремонт</h1>
-      <button class="btn primary" onclick="alert('В живой версии форма создания заявки открывается здесь. В демо показан интерфейс.')">+ Создать заявку</button>
+      <button class="btn primary" onclick="openNew()">+ Создать заявку</button>
     </div>
 
-    <form class="searchbar" onsubmit="return false;">
-      <input name="q" placeholder="Номер заявки">
-      <select name="status">
+    <div class="searchbar">
+      <input id="q" placeholder="Номер заявки">
+      <select id="status-filter">
         <option value="">Все статусы</option>
-        <option value="new">Новая заявка</option>
-        <option value="in_progress">В процессе ремонта</option>
-        <option value="waiting_parts">Ожидание запчастей</option>
-        <option value="ready">Готова к выдаче</option>
+        <option value="Новая заявка">Новая заявка</option>
+        <option value="В процессе ремонта">В процессе ремонта</option>
+        <option value="Ожидание запчастей">Ожидание запчастей</option>
+        <option value="Готова к выдаче">Готова к выдаче</option>
       </select>
-      <button class="btn">Найти</button>
-      <button class="btn ghost" onclick="alert('Сброс фильтра в демо.')">Сброс</button>
-    </form>
+      <button class="btn" onclick="applyFilter()">Найти</button>
+      <button class="btn ghost" onclick="resetFilter()">Сброс</button>
+    </div>
 
     <div class="card table-card">
     <table>
         <thead>
             <tr><th>Номер</th><th>Модель</th><th>Тип</th><th>Статус</th><th>Дата</th></tr>
         </thead>
-        <tbody>
-            <tr><td><a href="#" onclick="alert('Карточка заявки открывается в живой версии.');return false;">З-2024-0001</a></td><td>Indesit IWSC</td><td>Стиральная машина</td><td><span class="badge">В процессе ремонта</span></td><td>10.05.2026 09:15</td></tr>
-            <tr><td><a href="#" onclick="alert('Карточка заявки открывается в живой версии.');return false;">З-2024-0002</a></td><td>Bosch KGN</td><td>Холодильник</td><td><span class="badge">Ожидание запчастей</span></td><td>10.05.2026 11:40</td></tr>
-            <tr><td><a href="#" onclick="alert('Карточка заявки открывается в живой версии.');return false;">З-2024-0003</a></td><td>LG MS</td><td>Микроволновая печь</td><td><span class="badge">Готова к выдаче</span></td><td>11.05.2026 10:05</td></tr>
-            <tr><td><a href="#" onclick="alert('Карточка заявки открывается в живой версии.');return false;">З-2024-0004</a></td><td>Samsung QLED</td><td>Телевизор</td><td><span class="badge">Новая заявка</span></td><td>12.05.2026 14:20</td></tr>
-        </tbody>
+        <tbody id="tbody"></tbody>
     </table>
     </div>
-    <p class="login-hint">Это статичное демо по заданию. Статусы и жизненный цикл заявок полноценно работают в живой версии (сервер).</p>
+    <p class="login-hint">Нажмите на любую заявку, чтобы открыть её карточку и сменить статус — всё работает прямо в браузере, без сервера. Полная работа с базой данных (MySQL) — кнопка «Запустить сервер» на главной странице.</p>
+  </section>
+
+  <section id="detail" class="view" style="display:none">
+    <div class="page-head">
+      <h1 id="d-number">Заявка</h1>
+      <button class="btn ghost" onclick="show('list');renderList()">← К списку</button>
+    </div>
+    <div class="card">
+      <dl class="kv">
+        <dt>Модель</dt><dd id="d-model"></dd>
+        <dt>Тип</dt><dd id="d-type"></dd>
+        <dt>Дата подачи</dt><dd id="d-date"></dd>
+        <dt>Статус</dt><dd id="d-status"></dd>
+      </dl>
+      <div class="actions">
+        <button class="btn primary" onclick="nextStatus()">Сменить статус</button>
+      </div>
+      <p class="login-hint" id="d-hint"></p>
+    </div>
+  </section>
+
+  <section id="new" class="view" style="display:none">
+    <div class="page-head">
+      <h1>Новая заявка</h1>
+      <button class="btn ghost" onclick="show('list');renderList()">← К списку</button>
+    </div>
+    <div class="card">
+      <form class="form" onsubmit="createAndReturn(event)">
+        <label>Модель техники <input id="n-model" placeholder="Модель" required></label>
+        <label>Тип техники
+          <select id="n-type">
+            <option>Стиральная машина</option>
+            <option>Холодильник</option>
+            <option>Микроволновая печь</option>
+            <option>Телевизор</option>
+            <option>Пылесос</option>
+          </select>
+        </label>
+        <button class="btn primary">Создать заявку</button>
+      </form>
+      <p class="login-hint">Демо сохраняет заявку в браузере. В живой версии она попадает в базу данных (MySQL).</p>
+    </div>
   </section>
 
   <section id="about" class="view" style="display:none">
@@ -67,9 +104,50 @@
 </main>
 
 <script>
+var data = [
+  {n:'З-2024-0001', model:'Indesit IWSC', type:'Стиральная машина', status:'В процессе ремонта', date:'10.05.2026 09:15'},
+  {n:'З-2024-0002', model:'Bosch KGN', type:'Холодильник', status:'Ожидание запчастей', date:'10.05.2026 11:40'},
+  {n:'З-2024-0003', model:'LG MS', type:'Микроволновая печь', status:'Готова к выдаче', date:'11.05.2026 10:05'},
+  {n:'З-2024-0004', model:'Samsung QLED', type:'Телевизор', status:'Новая заявка', date:'12.05.2026 14:20'}
+];
+var seq = 5;
+var STATUSES = ['Новая заявка','В процессе ремонта','Ожидание запчастей','Готова к выдаче'];
+var currentIdx = -1;
+
 function show(id) {
   document.querySelectorAll('.view').forEach(function(v){ v.style.display = v.id === id ? '' : 'none'; });
 }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function rowHtml(r){
+  return '<tr><td><a href="#" onclick="openDetail('+data.indexOf(r)+');return false;">'+esc(r.n)+'</a></td><td>'+esc(r.model)+'</td><td>'+esc(r.type)+'</td><td><span class="badge">'+esc(r.status)+'</span></td><td>'+esc(r.date)+'</td></tr>';
+}
+function renderList(){
+  var q=(document.getElementById('q').value||'').trim().toLowerCase();
+  var st=document.getElementById('status-filter').value;
+  var rows=data.filter(function(r){ return (''+r.n).toLowerCase().indexOf(q)>=0 && (!st || r.status===st); });
+  document.getElementById('tbody').innerHTML = rows.length ? rows.map(rowHtml).join('') : '<tr><td colspan="5" class="empty">Ничего не найдено</td></tr>';
+}
+function applyFilter(){ renderList(); }
+function resetFilter(){ document.getElementById('q').value=''; document.getElementById('status-filter').value=''; renderList(); }
+function openDetail(i){ currentIdx=i; var r=data[i];
+  document.getElementById('d-number').textContent='Заявка '+(r?r.n:''); 
+  document.getElementById('d-model').textContent=r.model; 
+  document.getElementById('d-type').textContent=r.type; 
+  document.getElementById('d-date').textContent=r.date; 
+  document.getElementById('d-status').textContent=r.status;
+  document.getElementById('d-hint').textContent='Текущий статус: '+r.status+'.';
+  show('detail');
+}
+function nextStatus(){ var r=data[currentIdx]; var k=STATUSES.indexOf(r.status); r.status=STATUSES[(k+1)%STATUSES.length]; document.getElementById('d-status').textContent=r.status; document.getElementById('d-hint').textContent='Текущий статус: '+r.status+'.'; }
+function openNew(){ document.getElementById('n-model').value=''; document.getElementById('n-type').value='Стиральная машина'; show('new'); }
+function createAndReturn(e){ e.preventDefault(); var m=document.getElementById('n-model').value.trim(); var t=document.getElementById('n-type').value;
+  if(!m) return;
+  var now=new Date(), pad=function(x){return (x<10?'0':'')+x;};
+  var d=pad(now.getDate())+'.'+pad(now.getMonth()+1)+'.'+now.getFullYear()+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+  data.unshift({n:'З-2024-'+String(seq++).padStart(4,'0'), model:m, type:t, status:'Новая заявка', date:d});
+  show('list'); renderList();
+}
+renderList();
 </script>
 </body>
 </html>
