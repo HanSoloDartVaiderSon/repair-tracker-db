@@ -1,0 +1,19 @@
+{
+  "name": "repair-tracker-db (Codespaces)",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "pip install --upgrade pip && pip install -r requirements.txt",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [5000, 3307],
+  "portsAttributes": {
+    "5000": {
+      "label": "Учёт заявок (Flask)",
+      "onAutoForward": "openBrowser"
+    },
+    "3307": {
+      "label": "MySQL (Workbench)"
+    }
+  }
+}
