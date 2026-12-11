@@ -173,7 +173,7 @@ def import_all(conn):
             'master_id, status_id, fault_type_id, description, completed_at, work_report) '
             'VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)',
             (str(r['requestID']), created, model_id,
-             client_id if client_id else 7,  # fallback-клиент (см. примечание)
+             client_id,  # клиент обязателен: проверяется выше, fallback не нужен
              master_id, status_id, fault_id, r['problemDescryption'],
              completed, None if not r['repairParts'] else r['repairParts']))
         new_id = cur.lastrowid

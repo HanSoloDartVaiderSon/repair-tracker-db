@@ -191,9 +191,16 @@ def request_new():
         model_id = request.form.get('model_id', '')
         description = request.form.get('description', '').strip()
         fault_type_id = request.form.get('fault_type_id', '')
-        client_id = request.form.get('client_id', session['user_id'])
+        # Серверная проверка прав: клиент не может подставить чужой client_id.
+        if session['role'] == 'client':
+            client_id = session['user_id']
+        else:
+            client_id = request.form.get('client_id', '').strip()
+            if not client_id or not client_id.isdigit():
+                flash('Выберите клиента (только оператор имеет право)', 'error')
+                client_id = None
 
-        if not request_number or not description or not model_id:
+        if not request_number or not description or not model_id or client_id is None:
             flash('Заполните номер, технику и описание проблемы', 'error')
         else:
             status_new_id = get_status_by_code('new')
