@@ -8,6 +8,10 @@
 
 ## 🚀 Демонстрация — максимально просто (2 кнопки)
 
+> ### 🔗 Адрес сайта (открыть в GitHub): 
+> **https://hansolodartvaiderson.github.io/repair-tracker-db/** — страница проекта
+> **https://hansolodartvaiderson.github.io/repair-tracker-db/demo/** — демо интерфейса (открывается сразу)
+
 | | |
 |---|---|
 | **🖥️ ОТКРЫТЬ САЙТ — демо интерфейса** <br> Список заявок, статусы, роли по заданию. Открывается мгновенно, без сервера | [**https://hansolodartvaiderson.github.io/repair-tracker-db/demo/**](https://hansolodartvaiderson.github.io/repair-tracker-db/demo/) |
