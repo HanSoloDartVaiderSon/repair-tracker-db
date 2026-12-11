@@ -4,10 +4,12 @@
 -- Модуль 2. Разработка, администрирование и защита баз данных
 -- MySQL 8.0, 3-я нормальная форма, ссылочная целостность.
 -- Имена таблиц и полей — snake_case, единый стиль.
+--
+-- Скрипт ИДЕМПОТЕНТЕН: его можно безопасно запускать повторно
+-- (CREATE TABLE IF NOT EXISTS + INSERT IGNORE). Поэтому он подходит
+-- и для автоматической инициализации контейнера MySQL, и для ручного
+-- выполнения в MySQL Workbench.
 -- =====================================================================
-
--- Скрипт рассчитан на НОВУЮ пустую базу. Не запускайте его повторно
--- поверх заполненной базы с данными.
 
 CREATE DATABASE IF NOT EXISTS repair_db
     CHARACTER SET utf8mb4
@@ -15,15 +17,18 @@ CREATE DATABASE IF NOT EXISTS repair_db
 
 USE repair_db;
 
+-- Гарантируем корректную кириллицу при запуске из клиента/контейнера.
+SET NAMES utf8mb4;
+
 -- ------------------------- Справочники --------------------------------
 
-CREATE TABLE roles (
+CREATE TABLE IF NOT EXISTS roles (
     id   INT AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(30) NOT NULL UNIQUE,
     name VARCHAR(100) NOT NULL
 ) ENGINE=InnoDB;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id            INT AUTO_INCREMENT PRIMARY KEY,
     role_id       INT NOT NULL,
     full_name     VARCHAR(150) NOT NULL,
@@ -34,12 +39,12 @@ CREATE TABLE users (
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE equipment_types (
+CREATE TABLE IF NOT EXISTS equipment_types (
     id   INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
-CREATE TABLE equipment_models (
+CREATE TABLE IF NOT EXISTS equipment_models (
     id      INT AUTO_INCREMENT PRIMARY KEY,
     type_id INT NOT NULL,
     name    VARCHAR(150) NOT NULL,
@@ -48,20 +53,20 @@ CREATE TABLE equipment_models (
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE statuses (
+CREATE TABLE IF NOT EXISTS statuses (
     id   INT AUTO_INCREMENT PRIMARY KEY,
     code VARCHAR(30) NOT NULL UNIQUE,
     name VARCHAR(100) NOT NULL
 ) ENGINE=InnoDB;
 
-CREATE TABLE fault_types (
+CREATE TABLE IF NOT EXISTS fault_types (
     id   INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE
 ) ENGINE=InnoDB;
 
 -- ------------------------- Заявки и связанные -------------------------
 
-CREATE TABLE requests (
+CREATE TABLE IF NOT EXISTS requests (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     request_number  VARCHAR(40) NOT NULL UNIQUE,
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -75,6 +80,7 @@ CREATE TABLE requests (
     repair_started_at DATETIME NULL,
     completed_at    DATETIME NULL,
     work_report     TEXT NULL,
+    due_at          DATETIME NULL,
     CONSTRAINT fk_requests_model FOREIGN KEY (model_id) REFERENCES equipment_models(id)
         ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT fk_requests_client FOREIGN KEY (client_id) REFERENCES users(id)
@@ -91,7 +97,7 @@ CREATE TABLE requests (
     INDEX idx_requests_master (master_id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE comments (
+CREATE TABLE IF NOT EXISTS comments (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     request_id INT NOT NULL,
     author_id  INT NOT NULL,
@@ -103,7 +109,7 @@ CREATE TABLE comments (
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE request_parts (
+CREATE TABLE IF NOT EXISTS request_parts (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     request_id INT NOT NULL,
     name       VARCHAR(150) NOT NULL,
@@ -114,7 +120,7 @@ CREATE TABLE request_parts (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE notifications (
+CREATE TABLE IF NOT EXISTS notifications (
     id           INT AUTO_INCREMENT PRIMARY KEY,
     request_id   INT NOT NULL,
     recipient_id INT NOT NULL,
@@ -134,9 +140,7 @@ CREATE TABLE notifications (
 -- схему, чтобы приложение работало единым набором. Вариант пошаговой
 -- загрузки отдельным скриптом — sql/module3.sql.
 
-ALTER TABLE requests ADD COLUMN due_at DATETIME NULL;
-
-CREATE TABLE request_assistants (
+CREATE TABLE IF NOT EXISTS request_assistants (
     request_id  INT NOT NULL,
     master_id   INT NOT NULL,
     assigned_by INT NOT NULL,
@@ -149,7 +153,7 @@ CREATE TABLE request_assistants (
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE deadline_changes (
+CREATE TABLE IF NOT EXISTS deadline_changes (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     request_id     INT NOT NULL,
     manager_id     INT NOT NULL,
@@ -166,30 +170,31 @@ CREATE TABLE deadline_changes (
 ) ENGINE=InnoDB;
 
 -- ------------------------- Начальные справочники ----------------------
+-- INSERT IGNORE: повторный запуск не создаёт дубликатов.
 
-INSERT INTO roles (code, name) VALUES
+INSERT IGNORE INTO roles (code, name) VALUES
     ('client',   'Заказчик'),
     ('operator', 'Оператор'),
     ('master',   'Мастер'),
     ('manager',  'Менеджер');
 
-INSERT INTO statuses (code, name) VALUES
+INSERT IGNORE INTO statuses (code, name) VALUES
     ('new',           'Новая заявка'),
     ('in_progress',   'В процессе ремонта'),
     ('waiting_parts', 'Ожидание запчастей'),
     ('ready',         'Готова к выдаче');
 
-INSERT INTO equipment_types (name) VALUES
+INSERT IGNORE INTO equipment_types (name) VALUES
     ('Фен'),
     ('Тостер'),
     ('Холодильник'),
     ('Стиральная машина'),
     ('Мультиварка');
 
-INSERT INTO equipment_models (type_id, name)
+INSERT IGNORE INTO equipment_models (type_id, name)
 SELECT t.id, 'Ладомир ТА112 белый' FROM equipment_types t WHERE t.name='Фен';
 
-INSERT INTO fault_types (name) VALUES
+INSERT IGNORE INTO fault_types (name) VALUES
     ('Не включается'),
     ('Механическая неисправность'),
     ('Электрика'),

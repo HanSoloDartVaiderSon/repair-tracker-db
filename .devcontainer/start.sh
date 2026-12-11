@@ -27,6 +27,15 @@ for i in $(seq 1 30); do
   sleep 2
 done
 
+# 1.1) Если пользователей нет — импортируем демо-данные (схема создаётся
+# автоматически из sql/schema.sql при первом старте контейнера).
+USERS=$(docker exec repair_db_mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -e \
+  "SELECT COUNT(*) FROM repair_db.users" 2>/dev/null || echo 0)
+if [ "${USERS:-0}" = "0" ]; then
+  echo "==> Импорт демонстрационных данных..."
+  python import/import_data.py || true
+fi
+
 # 2) Устанавливаем зависимости
 pip install -q -r requirements.txt 2>/dev/null || true
 
