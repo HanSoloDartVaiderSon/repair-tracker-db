@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>БытСервис · Учёт заявок на ремонт — демо интерфейса</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">БытСервис · Учёт заявок на ремонт</div>
+    <nav class="mainnav">
+        <a href="#" onclick="show('login');return false;">Вход</a>
+        <a href="#" onclick="show('list');return false;">Заявки</a>
+        <a href="#" onclick="show('about');return false;">О программе</a>
+        <a href="../">← На главную</a>
+    </nav>
+</header>
+
+<div class="demo-note">Демо интерфейса программы по заданию (09.02.07). Полная работа с базой данных — живой сервер, кнопка «Запустить сервер» на главной странице.</div>
+
+<main class="content">
+
+  <section id="login" class="view">
+    <div class="card login-card">
+      <h1>Вход в систему</h1>
+      <form onsubmit="doLogin(event)" class="form">
+        <label>Логин
+          <input id="login-user" placeholder="Например: operator" value="operator" required>
+        </label>
+        <label>Пароль
+          <input id="login-pass" type="password" placeholder="Пароль" required>
+        </label>
+        <button type="submit" class="btn primary">Войти</button>
+      </form>
+      <p class="login-hint">Роли: client (Заказчик), operator (Оператор), master (Мастер), manager (Менеджер).</p>
+      <p class="login-hint">В демо войдите кнопкой «Войти» — увидите список заявок и статусы.</p>
+    </div>
+  </section>
+
+  <section id="list" class="view" style="display:none">
+    <div class="page-head">
+      <h1>Заявки на ремонт</h1>
+      <button class="btn primary" onclick="alert('В живой версии форма создания заявки открывается здесь. В демо показан интерфейс.')">+ Создать заявку</button>
+    </div>
+
+    <form class="searchbar" onsubmit="return false;">
+      <input name="q" placeholder="Номер заявки">
+      <select name="status">
+        <option value="">Все статусы</option>
+        <option value="new">Новая заявка</option>
+        <option value="in_progress">В процессе ремонта</option>
+        <option value="waiting_parts">Ожидание запчастей</option>
+        <option value="ready">Готова к выдаче</option>
+      </select>
+      <button class="btn">Найти</button>
+      <button class="btn ghost" onclick="alert('Сброс фильтра в демо.')">Сброс</button>
+    </form>
+
+    <div class="card table-card">
+    <table>
+        <thead>
+            <tr><th>Номер</th><th>Модель</th><th>Тип</th><th>Статус</th><th>Дата</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><a href="#" onclick="alert('Карточка заявки открывается в живой версии.');return false;">З-2024-0001</a></td><td>Indesit IWSC</td><td>Стиральная машина</td><td><span class="badge">В процессе ремонта</span></td><td>10.05.2026 09:15</td></tr>
+            <tr><td><a href="#" onclick="alert('Карточка заявки открывается в живой версии.');return false;">З-2024-0002</a></td><td>Bosch KGN</td><td>Холодильник</td><td><span class="badge">Ожидание запчастей</span></td><td>10.05.2026 11:40</td></tr>
+            <tr><td><a href="#" onclick="alert('Карточка заявки открывается в живой версии.');return false;">З-2024-0003</a></td><td>LG MS</td><td>Микроволновая печь</td><td><span class="badge">Готова к выдаче</span></td><td>11.05.2026 10:05</td></tr>
+            <tr><td><a href="#" onclick="alert('Карточка заявки открывается в живой версии.');return false;">З-2024-0004</a></td><td>Samsung QLED</td><td>Телевизор</td><td><span class="badge">Новая заявка</span></td><td>12.05.2026 14:20</td></tr>
+        </tbody>
+    </table>
+    </div>
+    <p class="login-hint">Это статичное демо по заданию. Статусы и жизненный цикл заявок полноценно работают в живой версии (сервер).</p>
+  </section>
+
+  <section id="about" class="view" style="display:none">
+    <div class="card">
+      <h1>О программе</h1>
+      <p>Система «Учёт заявок на ремонт бытовой техники» (сервисный центр «БытСервис»).</p>
+      <p><b>Возможности по заданию:</b> приём и учёт заявок, жизненный цикл статусов (новая → в процессе ремонта → ожидание запчастей → готова к выдаче), справочники техники, отчёты и статистика, уведомления, роли (оператор/мастер/менеджер/заказчик), импорт из CSV, QR-код обратной связи.</p>
+      <p><b>Стек:</b> Python + Flask · MySQL 8.0 (Docker) · MySQL Workbench · HTML/CSS/JS (Jinja2) · pytest · Postman.</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.view').forEach(function(v){ v.style.display = v.id === id ? '' : 'none'; });
+}
+function doLogin(e) {
+  e.preventDefault();
+  show('list');
+}
+</script>
+</body>
+</html>

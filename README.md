@@ -10,12 +10,12 @@
 
 | | |
 |---|---|
-| **🌐 ОТКРЫТЬ САЙТ** <br> Откройте страницу проекта (работает сразу, без сервера) | [**https://hansolodartvaiderson.github.io/repair-tracker-db/**](https://hansolodartvaiderson.github.io/repair-tracker-db/) |
+| **🖥️ ОТКРЫТЬ САЙТ — демо интерфейса** <br> Список заявок, статусы, роли по заданию. Открывается мгновенно, без сервера | [**https://hansolodartvaiderson.github.io/repair-tracker-db/demo/**](https://hansolodartvaiderson.github.io/repair-tracker-db/demo/) |
 | **🚀 ЗАПУСТИТЬ СЕРВЕР** <br> Живой сервер с БД — GitHub сам поднимет MySQL + Flask | [**Create codespace on main**](https://github.com/HanSoloDartVaiderSon/repair-tracker-db/codespaces) |
 
 ### Как показать на защите (30 секунд)
 
-1. ✅ Откройте ссылку **«Открыть сайт»** — обложка проекта видна сразу на любом экране.
+1. ✅ Нажмите кнопку **«Открыть сайт»** — демо интерфейса по заданию открывается сразу на любом экране.
 2. 🚀 Нажмите **«Запустить сервер»** → GitHub создаст облачный сервер, поднимет **MySQL 8.0 в Docker** и запустит **Flask**.
 3. 🕐 Подождите **1–3 минуты** — порт `5000` откроется автоматически (`Open in Browser`), и сайт покажет **страницу входа** `/login`.
 4. 🔐 Войдите под своей ролью (логины — в разделе «Учётные записи» ниже).
